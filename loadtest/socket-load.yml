@@ -1,0 +1,31 @@
+config:
+  target: "http://localhost:4000"
+  socketio:
+    transports: ["websocket"]
+  phases:
+    - duration: 60
+      arrivalRate: 50
+      name: "Warm up"
+    - duration: 300
+      arrivalRate: 500
+      name: "Ramp to 100k+ concurrent (tune arrivalRate/duration for your target)"
+  engines:
+    socketio: {}
+
+scenarios:
+  - name: "Connect, join room, send signals"
+    engine: socketio
+    flow:
+      - emit:
+          channel: "room:join"
+          data:
+            roomId: "loadtest-room"
+      - think: 2
+      - emit:
+          channel: "signal"
+          data:
+            roomId: "loadtest-room"
+            toUserId: "peer-1"
+            type: "ice-candidate"
+            data: { candidate: "stub" }
+      - think: 5
